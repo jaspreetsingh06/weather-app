@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 
 const App = () => {
     const [city, setCity] = useState("");
@@ -6,18 +6,14 @@ const App = () => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
 
-    async function handleSearch(e){
-        e.preventDefault();
+  
 
-        if(city.trim() === ''){
-            return;
-        }
-
+    async function fetchWeather(cityName){
         setLoading(true);
         setError('');
 
         try{
-        const response = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${city}&count=1`)
+        const response = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${cityName}&count=1`)
         const data = await response.json();
         if(!data.results){
             throw new Error('City Not Found');
@@ -38,12 +34,33 @@ const App = () => {
         }
 
         setWeather(newWeather);
+        localStorage.setItem('lastCity', newWeather.name);
         } catch(err){
             setError(err.message);
             setWeather(null);
         } finally{
             setLoading(false);
         }
+
+    }
+
+    useEffect(() => {
+        const saved = localStorage.getItem('lastCity');
+        if(saved){
+            fetchWeather(saved);
+        }
+    }, []);
+
+    function handleSearch(e){
+        e.preventDefault();
+
+        if(city.trim() === ''){
+            return;
+        }
+
+        fetchWeather(city);
+
+      
     }
 
   return (
