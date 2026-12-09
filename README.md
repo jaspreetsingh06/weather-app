@@ -82,4 +82,5 @@ weather-app/
 ## 👤 Author
 
 **Jaspreet Singh**
+
 GitHub: [@jaspreetsingh06](https://github.com/jaspreetsingh06)
